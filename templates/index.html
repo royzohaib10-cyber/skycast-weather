@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyCast Weather Interface</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Bootstrap 5 -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+  <main class="skycast-wrapper">
+    <div class="skycast-container">
+
+      <!-- Header -->
+      <header class="skycast-header text-center">
+        <h1 class="skycast-title">SkyCast</h1>
+        <p class="skycast-subtitle">Search real-time weather conditions by city.</p>
+      </header>
+
+      <!-- Search Form -->
+      <section aria-label="City search">
+        <form id="search-form" method="POST" action="/" novalidate>
+          <div class="search-row">
+            <label for="city-input" class="visually-hidden">City name</label>
+            <input
+              id="city-input"
+              type="text"
+              class="form-control skycast-input"
+              name="city"
+              placeholder="Enter city name…"
+              value="{{ request.form.get('city', '') }}"
+              autocomplete="off"
+              aria-label="City name"
+            />
+            <button
+              id="search-btn"
+              class="btn skycast-btn"
+              type="submit"
+              aria-label="Search weather"
+            >
+              <span id="btn-label">Search</span>
+              <span
+                id="btn-spinner"
+                class="spinner-border spinner-border-sm ms-2"
+                role="status"
+                aria-hidden="true"
+                hidden
+              ></span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Error Alert -->
+      {% if error %}
+      <section aria-live="polite" aria-label="Error message">
+        <div class="alert skycast-alert" role="alert">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+            class="me-2 flex-shrink-0" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+            <path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995z"/>
+          </svg>
+          {{ error }}
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- Current Weather Card -->
+      {% if weather %}
+      <section aria-label="Current weather result">
+        <div class="weather-card">
+
+          <div class="weather-location">
+            {{ weather.city }}, {{ weather.country }}
+          </div>
+
+          <img
+            class="weather-icon"
+            src="https://openweathermap.org/img/wn/{{ weather.icon }}@2x.png"
+            alt="{{ weather.description }}"
+            width="80"
+            height="80"
+          />
+
+          <!-- data-celsius is the single source of truth for JS conversion -->
+          <div
+            id="weather-temp"
+            class="weather-temp"
+            data-celsius="{{ weather.temp_c }}"
+          >{{ weather.temp_c }}&deg;C</div>
+
+          <div class="weather-desc">{{ weather.description }}</div>
+
+          <!-- Unit toggle — only visible when weather exists -->
+          <div class="temp-toggle" role="group" aria-label="Temperature unit">
+            <button
+              id="btn-celsius"
+              class="toggle-btn active"
+              type="button"
+              aria-pressed="true"
+            >&deg;C</button>
+            <button
+              id="btn-fahrenheit"
+              class="toggle-btn"
+              type="button"
+              aria-pressed="false"
+            >&deg;F</button>
+          </div>
+
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- 5-Day Forecast Chart — only rendered when forecast data exists -->
+      {% if forecast_labels %}
+      <section aria-label="5-day temperature forecast">
+        <div class="forecast-card">
+          <h2 class="forecast-title">5-Day Forecast</h2>
+          <div class="forecast-chart-wrapper">
+            <canvas
+              id="forecast-chart"
+              role="img"
+              aria-label="5-day temperature trend line chart"
+            ></canvas>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+    </div>
+  </main>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  {% if forecast_labels %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script>
+    var SKYCAST_LABELS  = {{ forecast_labels | tojson }};
+    var SKYCAST_TEMPS_C = {{ forecast_temps  | tojson }};
+  </script>
+  {% endif %}
+
+  <!-- Custom JS -->
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
