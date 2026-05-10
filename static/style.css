@@ -147,8 +147,10 @@ body {
 
 .weather-icon {
   display: block;
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
   margin: 0.25rem 0;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
 }
 
 .weather-temp {
